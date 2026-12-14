@@ -1,0 +1,8 @@
+{
+  "name": "SpoolVault — 3D Printer Filament Inventory & Real-Time Sync",
+  "description": "Bambu Lab H3C & AMS 3H Filament Inventory: Sync spools across Tools T1–T9, driers, and shelves with remaining grams, drying dates, usage & cost analytics, and Google Sheets archiving.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

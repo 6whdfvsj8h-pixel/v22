@@ -1,0 +1,602 @@
+{
+  "entities": {
+    "Spool": {
+      "title": "Spool",
+      "description": "A 3D printer filament spool stored in the inventory and synced across desktop and printer room computers.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID of the filament spool",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spoolCode": {
+          "type": "string",
+          "description": "Auto-generated numeric spool identifier (e.g., 1, 2, ..., 101)",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "brand": {
+          "type": "string",
+          "description": "Filament manufacturer or brand name (e.g., Bambu Lab, Prusament, Polymaker, eSUN)",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "material": {
+          "type": "string",
+          "description": "Filament polymer material type (e.g., PLA, PETG, ASA, ABS, TPU, PA-CF, PC)",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "colorName": {
+          "type": "string",
+          "description": "Descriptive filament color and finish (e.g., Matte Charcoal, Galaxy Black, Signal Orange)",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Hexadecimal color code representing the spool color (#RRGGBB)",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "location": {
+          "type": "string",
+          "description": "Physical storage location in the 3D printer room (e.g., AMS1, AMS2, AMS HT, SUNLU S4 Drier, Printer Shelf, Long Shelf, Dresser, Floor, Finished)",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "number",
+          "description": "Spool status code: 1 = Active, 2 = Finished (status becomes 2 when remainingWeightG == 0)"
+        },
+        "remainingWeightG": {
+          "type": "number",
+          "description": "Remaining net filament weight in grams (0 to 10000)"
+        },
+        "initialWeightG": {
+          "type": "number",
+          "description": "Initial net filament weight in grams when new (100 to 10000)"
+        },
+        "emptySpoolWeightG": {
+          "type": "number",
+          "description": "Empty spool tare weight in grams for scale subtraction (0 to 2000)"
+        },
+        "diameterMm": {
+          "type": "number",
+          "description": "Filament diameter in millimeters (typically 1.75 or 2.85)"
+        },
+        "nozzleTempC": {
+          "type": "string",
+          "description": "Recommended nozzle temperature range in Celsius (e.g., 210-230)",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "bedTempC": {
+          "type": "string",
+          "description": "Recommended bed temperature range in Celsius (e.g., 55-65)",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "notes": {
+          "type": "string",
+          "description": "Drying notes, print profile tweaks, or spool condition",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "lastModifiedByDevice": {
+          "type": "string",
+          "description": "Station name that last added or updated this spool (e.g., Mac Mini M4 (Desktop) or Windows Laptop (Printer Room))",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "lastDriedDate": {
+          "type": "string",
+          "description": "Optional ISO date when the spool was last dried",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "enteredDate": {
+          "type": "string",
+          "description": "Optional YYYY-MM-DD date when the spool entered workshop inventory (auto-filled on creation, editable)",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "finishedDate": {
+          "type": "string",
+          "description": "Optional YYYY-MM-DD date when the spool became finished (auto-filled when remainingWeightG reaches 0 or status becomes 2, editable)",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the spool record was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the spool record was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "spoolCode",
+        "brand",
+        "material",
+        "colorName",
+        "colorHex",
+        "location",
+        "status",
+        "remainingWeightG",
+        "initialWeightG",
+        "emptySpoolWeightG",
+        "diameterMm",
+        "nozzleTempC",
+        "bedTempC",
+        "notes",
+        "lastModifiedByDevice",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StorageLocation": {
+      "title": "StorageLocation",
+      "description": "A configured 3D printer room storage location or multi-slot hardware unit synced across workstations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID of the storage location",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Location name (e.g., AMS1, AMS2, AMS HT, SUNLU S4 Drier, Printer Shelf, Long Shelf, Dresser, Floor)",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Location type: hardware (multi-slot feeder/drier) or shelf (bulk room storage)",
+          "enum": ["hardware", "shelf"],
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Descriptive subtitle for the location",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "slotCount": {
+          "type": "number",
+          "description": "Number of slots for hardware units (0 for shelf storage, 1 to 16 for hardware units)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the location was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the location was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "subtitle",
+        "slotCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "H2SSlotMap": {
+      "title": "H2SSlotMap",
+      "description": "Bambu H2S Active 9-Slot Map (AMS 2 Pro Unit A, AMS 2 Pro Unit B, and AMS HT High-Temp Bay) persisted across workstations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID of the H2S slot map",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotA1": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotA2": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotA3": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotA4": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotB1": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotB2": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotB3": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotB4": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotHT1": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "unitAStatus": { "type": "string", "enum": ["Ready", "Drying"], "minLength": 5, "maxLength": 10 },
+        "unitBStatus": { "type": "string", "enum": ["Ready", "Drying"], "minLength": 5, "maxLength": 10 },
+        "unitHTStatus": { "type": "string", "enum": ["Ready", "Drying"], "minLength": 5, "maxLength": 10 },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the slot map was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "slotA1",
+        "slotA2",
+        "slotA3",
+        "slotA4",
+        "slotB1",
+        "slotB2",
+        "slotB3",
+        "slotB4",
+        "slotHT1",
+        "unitAStatus",
+        "unitBStatus",
+        "unitHTStatus",
+        "updatedAt"
+      ]
+    },
+    "P3CSlotMap": {
+      "title": "P3CSlotMap",
+      "description": "Bambu Labs H3C & AMS 3H 9-Tool Active Feeder Map (Tools T1-T9), per-tool nozzle sizes including T8 2.85mm TPU, and unit drying state persisted across workstations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID of the P3C slot map",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotT1": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT2": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT3": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT4": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT5": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT6": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT7": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT8": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "slotT9": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "nozzleT1": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT2": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT3": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT4": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT5": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT6": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT7": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT8": {
+          "type": "string",
+          "enum": ["0.4mm (2.85mm)", "0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "nozzleT9": {
+          "type": "string",
+          "enum": ["0.4mm Hardened", "0.2mm Hardened", "0.6mm Hardened", "0.8mm Hardened"],
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "unitStatus": {
+          "type": "string",
+          "enum": ["Ready", "Drying"],
+          "minLength": 5,
+          "maxLength": 10
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the P3C slot map was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "slotT1",
+        "slotT2",
+        "slotT3",
+        "slotT4",
+        "slotT5",
+        "slotT6",
+        "slotT7",
+        "slotT8",
+        "slotT9",
+        "nozzleT1",
+        "nozzleT2",
+        "nozzleT3",
+        "nozzleT4",
+        "nozzleT5",
+        "nozzleT6",
+        "nozzleT7",
+        "nozzleT8",
+        "nozzleT9",
+        "unitStatus",
+        "updatedAt"
+      ]
+    },
+    "SpoolCounter": {
+      "title": "SpoolCounter",
+      "description": "Monotonic spool number high-water mark (so spool codes are never reused after archiving/deletion) and linked Google Sheets archive target.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID of the spool counter",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "highestSpoolNumber": {
+          "type": "number",
+          "description": "Highest numeric spool ID ever issued (monotonic; only increases so archived/deleted spool numbers are never reused)"
+        },
+        "archiveSheetId": {
+          "type": "string",
+          "description": "Optional linked Google Sheets spreadsheet ID for archived finished spools",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "archiveSheetName": {
+          "type": "string",
+          "description": "Display title of the linked Google Sheets archive spreadsheet",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "archiveSheetTab": {
+          "type": "string",
+          "description": "Target worksheet tab name inside the linked Google Sheets archive",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the counter or archive settings were last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "highestSpoolNumber",
+        "archiveSheetId",
+        "archiveSheetName",
+        "archiveSheetTab",
+        "updatedAt"
+      ]
+    },
+    "DatasetRegistry": {
+      "title": "DatasetRegistry",
+      "description": "User-scoped atomic dataset pointer and monotonic revision counter for isolated cloud backup restoration and multi-workstation concurrency protection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID of the dataset registry",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeSessionId": {
+          "type": "string",
+          "description": "Currently active restored dataset session ID, or empty string for original/legacy dataset",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
+        "previousSessionId": {
+          "type": "string",
+          "description": "Previously active dataset session ID retained for atomic rollback, or empty string",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
+        "previousState": {
+          "type": "string",
+          "description": "Retention state of the previous dataset: none, retained, cleaning, or cleaned",
+          "enum": ["none", "retained", "cleaning", "cleaned"],
+          "minLength": 4,
+          "maxLength": 8
+        },
+        "previousSpoolCount": {
+          "type": "number",
+          "description": "Number of retained previous dataset spools (0 when previousState is none, cleaning, or cleaned)"
+        },
+        "previousLocationCount": {
+          "type": "number",
+          "description": "Number of retained previous dataset locations (0 when previousState is none, cleaning, or cleaned)"
+        },
+        "stagingSessionId": {
+          "type": "string",
+          "description": "Authorized in-progress staging session ID during restoration or checkpoint reconstruction, or empty string when idle",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
+        "activatedAt": {
+          "type": "string",
+          "description": "ISO timestamp when the active dataset state was last activated or initialised",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "description": "Registry status: active or reverted",
+          "enum": ["active", "reverted"],
+          "minLength": 6,
+          "maxLength": 8
+        },
+        "revision": {
+          "type": "number",
+          "description": "Strictly monotonic integer revision counter incremented atomically on every cloud inventory mutation and dataset activation"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the dataset registry was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the dataset registry was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "activeSessionId",
+        "previousSessionId",
+        "previousState",
+        "previousSpoolCount",
+        "previousLocationCount",
+        "stagingSessionId",
+        "activatedAt",
+        "status",
+        "revision",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpoolCodeLock": {
+      "title": "SpoolCodeLock",
+      "description": "Transactional per-user, per-session physical spool code reservation enforcing spool-code uniqueness and preventing accidental reuse of physical spool identifiers.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID of the spool code lock",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Dataset session ID in which this spool code is reserved, or empty string for the initial/legacy dataset",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
+        "spoolCodeNormalized": {
+          "type": "string",
+          "description": "Trimmed uppercase canonical spool code (e.g. SPL-0001)",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "spoolId": {
+          "type": "string",
+          "description": "Immutable spool document ID owning this physical spool code reservation",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True while the owning spool exists in active inventory; false once archived/deleted/renamed to prevent physical identifier reuse"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the spool code lock was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the spool code lock was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "sessionId",
+        "spoolCodeNormalized",
+        "spoolId",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/spools/{spoolId}": {
+      "schema": {
+        "$ref": "#/entities/Spool"
+      },
+      "description": "Collection of 3D printer filament spools synced in real time across user workstations."
+    },
+    "/locations/{locationId}": {
+      "schema": {
+        "$ref": "#/entities/StorageLocation"
+      },
+      "description": "Collection of user-configured printer room storage locations and hardware units."
+    },
+    "/h2sSlotMaps/{mapId}": {
+      "schema": {
+        "$ref": "#/entities/H2SSlotMap"
+      },
+      "description": "User's Bambu H2S 9-slot active feeder assignment map and Ready/Drying unit states."
+    },
+    "/p3cSlotMaps/{mapId}": {
+      "schema": {
+        "$ref": "#/entities/P3CSlotMap"
+      },
+      "description": "User's Bambu Lab P3C AMS 3P 7-tool slot assignments, per-tool nozzle sizes, and Ready/Drying unit state."
+    },
+    "/spoolCounters/{counterId}": {
+      "schema": {
+        "$ref": "#/entities/SpoolCounter"
+      },
+      "description": "User's persistent monotonic spool number floor and linked Google Sheets finished-spool archive configuration."
+    },
+    "/datasetRegistries/{registryId}": {
+      "schema": {
+        "$ref": "#/entities/DatasetRegistry"
+      },
+      "description": "User's atomic dataset session pointer, staging/cleanup authorization state, and strictly monotonic revision counter."
+    },
+    "/spoolCodeLocks/{lockId}": {
+      "schema": {
+        "$ref": "#/entities/SpoolCodeLock"
+      },
+      "description": "User-scoped, session-scoped transactional locks enforcing physical spool code uniqueness and preventing duplicate or reused identifiers."
+    }
+  }
+}

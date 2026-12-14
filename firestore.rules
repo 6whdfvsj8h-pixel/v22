@@ -1,0 +1,815 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSpool(data) {
+      return data.keys().hasAll([
+        'userId',
+        'spoolCode',
+        'brand',
+        'material',
+        'colorName',
+        'colorHex',
+        'location',
+        'status',
+        'remainingWeightG',
+        'initialWeightG',
+        'emptySpoolWeightG',
+        'diameterMm',
+        'nozzleTempC',
+        'bedTempC',
+        'notes',
+        'lastModifiedByDevice',
+        'lastDriedDate',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'spoolCode',
+        'brand',
+        'material',
+        'colorName',
+        'colorHex',
+        'location',
+        'status',
+        'remainingWeightG',
+        'initialWeightG',
+        'emptySpoolWeightG',
+        'diameterMm',
+        'nozzleTempC',
+        'bedTempC',
+        'notes',
+        'lastModifiedByDevice',
+        'lastDriedDate',
+        'enteredDate',
+        'finishedDate',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId == request.auth.uid &&
+      data.spoolCode is string && data.spoolCode.size() >= 1 && data.spoolCode.size() <= 32 &&
+      data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 64 &&
+      data.material is string && data.material.size() >= 1 && data.material.size() <= 32 &&
+      data.colorName is string && data.colorName.size() >= 1 && data.colorName.size() <= 64 &&
+      data.colorHex is string && data.colorHex.size() == 7 && data.colorHex.matches('^#[0-9A-Fa-f]{6}$') &&
+      data.location is string && data.location.size() >= 1 && data.location.size() <= 80 &&
+      data.status is number && (data.status == 1 || data.status == 2) &&
+      data.remainingWeightG is number && data.remainingWeightG >= 0 && data.remainingWeightG <= 10000 &&
+      data.initialWeightG is number && data.initialWeightG >= 100 && data.initialWeightG <= 10000 &&
+      data.emptySpoolWeightG is number && data.emptySpoolWeightG >= 0 && data.emptySpoolWeightG <= 2000 &&
+      data.diameterMm is number && data.diameterMm >= 1 && data.diameterMm <= 5 &&
+      data.nozzleTempC is string && data.nozzleTempC.size() <= 32 &&
+      data.bedTempC is string && data.bedTempC.size() <= 32 &&
+      data.notes is string && data.notes.size() <= 500 &&
+      data.lastModifiedByDevice is string && data.lastModifiedByDevice.size() >= 1 && data.lastModifiedByDevice.size() <= 64 &&
+      (data.lastDriedDate == null || (data.lastDriedDate is string && data.lastDriedDate.size() <= 64)) &&
+      (!('enteredDate' in data) || data.enteredDate == null || (data.enteredDate is string && data.enteredDate.size() <= 64)) &&
+      (!('finishedDate' in data) || data.finishedDate == null || (data.finishedDate is string && data.finishedDate.size() <= 64)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStorageLocation(data) {
+      return data.keys().hasAll([
+        'userId',
+        'name',
+        'category',
+        'subtitle',
+        'slotCount',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'name',
+        'category',
+        'subtitle',
+        'slotCount',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId == request.auth.uid &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      data.category is string && (data.category == 'hardware' || data.category == 'shelf') &&
+      data.subtitle is string && data.subtitle.size() <= 160 &&
+      data.slotCount is number && data.slotCount >= 0 && data.slotCount <= 16 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidH2SSlotMap(data) {
+      return data.keys().hasAll([
+        'userId',
+        'slotA1',
+        'slotA2',
+        'slotA3',
+        'slotA4',
+        'slotB1',
+        'slotB2',
+        'slotB3',
+        'slotB4',
+        'slotHT1',
+        'unitAStatus',
+        'unitBStatus',
+        'unitHTStatus',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'slotA1',
+        'slotA2',
+        'slotA3',
+        'slotA4',
+        'slotB1',
+        'slotB2',
+        'slotB3',
+        'slotB4',
+        'slotHT1',
+        'unitAStatus',
+        'unitBStatus',
+        'unitHTStatus',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId == request.auth.uid &&
+      data.slotA1 is string && data.slotA1.size() <= 128 &&
+      data.slotA2 is string && data.slotA2.size() <= 128 &&
+      data.slotA3 is string && data.slotA3.size() <= 128 &&
+      data.slotA4 is string && data.slotA4.size() <= 128 &&
+      data.slotB1 is string && data.slotB1.size() <= 128 &&
+      data.slotB2 is string && data.slotB2.size() <= 128 &&
+      data.slotB3 is string && data.slotB3.size() <= 128 &&
+      data.slotB4 is string && data.slotB4.size() <= 128 &&
+      data.slotHT1 is string && data.slotHT1.size() <= 128 &&
+      data.unitAStatus is string && (data.unitAStatus == 'Ready' || data.unitAStatus == 'Drying') &&
+      data.unitBStatus is string && (data.unitBStatus == 'Ready' || data.unitBStatus == 'Drying') &&
+      data.unitHTStatus is string && (data.unitHTStatus == 'Ready' || data.unitHTStatus == 'Drying') &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidNozzle(n) {
+      return n is string && (n == '0.4mm Hardened' || n == '0.2mm Hardened' || n == '0.6mm Hardened' || n == '0.8mm Hardened' || n == '0.4mm (2.85mm)');
+    }
+
+    function isValidP3CSlotMap(data) {
+      return data.keys().hasAll([
+        'userId',
+        'slotT1',
+        'slotT2',
+        'slotT3',
+        'slotT4',
+        'slotT5',
+        'slotT6',
+        'slotT7',
+        'slotT8',
+        'slotT9',
+        'nozzleT1',
+        'nozzleT2',
+        'nozzleT3',
+        'nozzleT4',
+        'nozzleT5',
+        'nozzleT6',
+        'nozzleT7',
+        'nozzleT8',
+        'nozzleT9',
+        'unitStatus',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'slotT1',
+        'slotT2',
+        'slotT3',
+        'slotT4',
+        'slotT5',
+        'slotT6',
+        'slotT7',
+        'slotT8',
+        'slotT9',
+        'nozzleT1',
+        'nozzleT2',
+        'nozzleT3',
+        'nozzleT4',
+        'nozzleT5',
+        'nozzleT6',
+        'nozzleT7',
+        'nozzleT8',
+        'nozzleT9',
+        'unitStatus',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId == request.auth.uid &&
+      data.slotT1 is string && data.slotT1.size() <= 128 &&
+      data.slotT2 is string && data.slotT2.size() <= 128 &&
+      data.slotT3 is string && data.slotT3.size() <= 128 &&
+      data.slotT4 is string && data.slotT4.size() <= 128 &&
+      data.slotT5 is string && data.slotT5.size() <= 128 &&
+      data.slotT6 is string && data.slotT6.size() <= 128 &&
+      data.slotT7 is string && data.slotT7.size() <= 128 &&
+      data.slotT8 is string && data.slotT8.size() <= 128 &&
+      data.slotT9 is string && data.slotT9.size() <= 128 &&
+      isValidNozzle(data.nozzleT1) &&
+      isValidNozzle(data.nozzleT2) &&
+      isValidNozzle(data.nozzleT3) &&
+      isValidNozzle(data.nozzleT4) &&
+      isValidNozzle(data.nozzleT5) &&
+      isValidNozzle(data.nozzleT6) &&
+      isValidNozzle(data.nozzleT7) &&
+      isValidNozzle(data.nozzleT8) &&
+      isValidNozzle(data.nozzleT9) &&
+      data.unitStatus is string && (data.unitStatus == 'Ready' || data.unitStatus == 'Drying') &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSpoolCounter(data) {
+      return data.keys().hasAll([
+        'userId',
+        'highestSpoolNumber',
+        'archiveSheetId',
+        'archiveSheetName',
+        'archiveSheetTab',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'highestSpoolNumber',
+        'archiveSheetId',
+        'archiveSheetName',
+        'archiveSheetTab',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId == request.auth.uid &&
+      data.highestSpoolNumber is number && data.highestSpoolNumber >= 0 && data.highestSpoolNumber <= 999999 &&
+      data.archiveSheetId is string && data.archiveSheetId.size() <= 128 &&
+      data.archiveSheetName is string && data.archiveSheetName.size() <= 120 &&
+      data.archiveSheetTab is string && data.archiveSheetTab.size() <= 80 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDatasetRegistry(data) {
+      return data.keys().hasAll([
+        'userId',
+        'activeSessionId',
+        'previousSessionId',
+        'previousState',
+        'previousSpoolCount',
+        'previousLocationCount',
+        'stagingSessionId',
+        'activatedAt',
+        'status',
+        'revision',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'activeSessionId',
+        'previousSessionId',
+        'previousState',
+        'previousSpoolCount',
+        'previousLocationCount',
+        'stagingSessionId',
+        'activatedAt',
+        'status',
+        'revision',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId == request.auth.uid &&
+      data.activeSessionId is string && data.activeSessionId.size() <= 32 && data.activeSessionId.matches('^$|^[a-zA-Z0-9_\\-]+$') &&
+      data.previousSessionId is string && data.previousSessionId.size() <= 32 && data.previousSessionId.matches('^$|^[a-zA-Z0-9_\\-]+$') &&
+      data.stagingSessionId is string && data.stagingSessionId.size() <= 32 && data.stagingSessionId.matches('^$|^[a-zA-Z0-9_\\-]+$') &&
+      !(data.activeSessionId != '' && data.activeSessionId == data.previousSessionId) &&
+      !(data.stagingSessionId != '' && data.stagingSessionId == data.activeSessionId) &&
+      !(data.stagingSessionId != '' && data.stagingSessionId == data.previousSessionId) &&
+      data.previousState is string && (data.previousState == 'none' || data.previousState == 'retained' || data.previousState == 'cleaning' || data.previousState == 'cleaned') &&
+      data.previousSpoolCount is int && data.previousSpoolCount >= 0 && data.previousSpoolCount <= 100000 &&
+      data.previousLocationCount is int && data.previousLocationCount >= 0 && data.previousLocationCount <= 1000 &&
+      (
+        (data.previousState == 'none' && data.previousSessionId == '' && data.previousSpoolCount == 0 && data.previousLocationCount == 0) ||
+        (data.previousState == 'cleaning' && data.previousSpoolCount == 0 && data.previousLocationCount == 0 && !(data.activeSessionId == '' && data.previousSessionId == '')) ||
+        (data.previousState == 'cleaned' && data.previousSpoolCount == 0 && data.previousLocationCount == 0 && !(data.activeSessionId == '' && data.previousSessionId == '')) ||
+        (data.previousState == 'retained' && (data.previousSpoolCount > 0 || data.previousLocationCount > 0) && !(data.activeSessionId == '' && data.previousSessionId == ''))
+      ) &&
+      data.activatedAt is string && data.activatedAt.size() >= 1 && data.activatedAt.size() <= 64 &&
+      data.status is string && (data.status == 'active' || data.status == 'reverted') &&
+      data.revision is int && data.revision >= 1 && data.revision <= 1000000000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSpoolCodeLock(data) {
+      return data.keys().hasAll([
+        'userId',
+        'sessionId',
+        'spoolCodeNormalized',
+        'spoolId',
+        'active',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'sessionId',
+        'spoolCodeNormalized',
+        'spoolId',
+        'active',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId == request.auth.uid &&
+      data.sessionId is string && data.sessionId.size() <= 32 && data.sessionId.matches('^$|^[a-zA-Z0-9_\\-]+$') &&
+      data.spoolCodeNormalized is string && data.spoolCodeNormalized.size() >= 1 && data.spoolCodeNormalized.size() <= 32 &&
+      isValidId(data.spoolId) &&
+      data.active is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function datasetRegistryPath() {
+      return /databases/$(database)/documents/datasetRegistries/$(request.auth.uid);
+    }
+
+    function advancesDatasetRegistry() {
+      let regPath = datasetRegistryPath();
+      return existsAfter(regPath) &&
+        getAfter(regPath).data.userId == request.auth.uid && (
+          (!exists(regPath) && getAfter(regPath).data.revision >= 1) ||
+          (exists(regPath) && getAfter(regPath).data.revision == get(regPath).data.revision + 1)
+        );
+    }
+
+    function isSpoolInSession(spoolId, sessionId) {
+      return sessionId == ''
+        ? !spoolId.matches('^rs_.*')
+        : spoolId.matches('^rs_' + sessionId + '_.*');
+    }
+
+    function isLocationInSession(locationId, sessionId) {
+      return !locationId.matches('^sys_dataset_reg_.*') && (
+        sessionId == ''
+          ? !locationId.matches('^rl_.*')
+          : locationId.matches('^rl_' + sessionId + '_.*')
+      );
+    }
+
+    function isAuthorizedStagingSpool(spoolId) {
+      let regPath = datasetRegistryPath();
+      return exists(regPath) &&
+        get(regPath).data.userId == request.auth.uid &&
+        get(regPath).data.stagingSessionId != '' &&
+        spoolId.matches('^rs_' + get(regPath).data.stagingSessionId + '_[0-9]{4,6}$') &&
+        !isSpoolInSession(spoolId, get(regPath).data.activeSessionId) &&
+        !(get(regPath).data.previousState == 'retained' && isSpoolInSession(spoolId, get(regPath).data.previousSessionId));
+    }
+
+    function isAuthorizedCleanupSpool(spoolId) {
+      let regPath = datasetRegistryPath();
+      return exists(regPath) &&
+        get(regPath).data.userId == request.auth.uid &&
+        get(regPath).data.previousState == 'cleaning' &&
+        isSpoolInSession(spoolId, get(regPath).data.previousSessionId) &&
+        !isSpoolInSession(spoolId, get(regPath).data.activeSessionId);
+    }
+
+    function isAuthorizedStagingLocation(locationId) {
+      let regPath = datasetRegistryPath();
+      return !locationId.matches('^sys_dataset_reg_.*') &&
+        exists(regPath) &&
+        get(regPath).data.userId == request.auth.uid &&
+        get(regPath).data.stagingSessionId != '' &&
+        locationId.matches('^rl_' + get(regPath).data.stagingSessionId + '_[0-9]{4,6}$') &&
+        !isLocationInSession(locationId, get(regPath).data.activeSessionId) &&
+        !(get(regPath).data.previousState == 'retained' && isLocationInSession(locationId, get(regPath).data.previousSessionId));
+    }
+
+    function isAuthorizedCleanupLocation(locationId) {
+      let regPath = datasetRegistryPath();
+      return !locationId.matches('^sys_dataset_reg_.*') &&
+        exists(regPath) &&
+        get(regPath).data.userId == request.auth.uid &&
+        get(regPath).data.previousState == 'cleaning' &&
+        isLocationInSession(locationId, get(regPath).data.previousSessionId) &&
+        !isLocationInSession(locationId, get(regPath).data.activeSessionId);
+    }
+
+    match /spools/{spoolId} {
+      allow get: if isSignedIn() && isValidId(spoolId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(spoolId) &&
+        isValidSpool(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (advancesDatasetRegistry() && isSpoolInSession(spoolId, getAfter(datasetRegistryPath()).data.activeSessionId)) ||
+          isAuthorizedStagingSpool(spoolId)
+        );
+
+      allow update: if isVerified() &&
+        isValidId(spoolId) &&
+        existing().userId == request.auth.uid &&
+        advancesDatasetRegistry() &&
+        isSpoolInSession(spoolId, getAfter(datasetRegistryPath()).data.activeSessionId) &&
+        (
+          // Action 1: Quick Weight & Status Update (partial fields)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['remainingWeightG', 'status', 'location', 'lastModifiedByDevice', 'lastDriedDate', 'enteredDate', 'finishedDate', 'updatedAt']) &&
+            (!incoming().keys().hasAll(['location']) || (incoming().location is string && incoming().location.size() >= 1 && incoming().location.size() <= 80)) &&
+            (!incoming().keys().hasAll(['status']) || (incoming().status is number && (incoming().status == 1 || incoming().status == 2))) &&
+            (!incoming().keys().hasAll(['remainingWeightG']) || (incoming().remainingWeightG is number && incoming().remainingWeightG >= 0 && incoming().remainingWeightG <= 10000)) &&
+            (!incoming().keys().hasAll(['lastModifiedByDevice']) || (incoming().lastModifiedByDevice is string && incoming().lastModifiedByDevice.size() >= 1 && incoming().lastModifiedByDevice.size() <= 64)) &&
+            (!incoming().keys().hasAll(['lastDriedDate']) || (incoming().lastDriedDate == null || (incoming().lastDriedDate is string && incoming().lastDriedDate.size() <= 64))) &&
+            (!incoming().keys().hasAll(['enteredDate']) || (incoming().enteredDate == null || (incoming().enteredDate is string && incoming().enteredDate.size() <= 64))) &&
+            (!incoming().keys().hasAll(['finishedDate']) || (incoming().finishedDate == null || (incoming().finishedDate is string && incoming().finishedDate.size() <= 64))) &&
+            incoming().updatedAt == request.time
+          ) ||
+          // Action 2: Full Spool Edit / CSV Sync Overwrite Update
+          (
+            isValidSpool(incoming()) &&
+            incoming().userId == existing().userId &&
+            (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'spoolCode',
+              'brand',
+              'material',
+              'colorName',
+              'colorHex',
+              'location',
+              'status',
+              'remainingWeightG',
+              'initialWeightG',
+              'emptySpoolWeightG',
+              'diameterMm',
+              'nozzleTempC',
+              'bedTempC',
+              'notes',
+              'lastModifiedByDevice',
+              'lastDriedDate',
+              'enteredDate',
+              'finishedDate',
+              'createdAt',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified() &&
+        isValidId(spoolId) &&
+        existing().userId == request.auth.uid &&
+        (
+          (advancesDatasetRegistry() && isSpoolInSession(spoolId, getAfter(datasetRegistryPath()).data.activeSessionId)) ||
+          isAuthorizedStagingSpool(spoolId) ||
+          isAuthorizedCleanupSpool(spoolId)
+        );
+    }
+
+    match /locations/{locationId} {
+      allow get: if isSignedIn() && isValidId(locationId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(locationId) &&
+        !locationId.matches('^sys_dataset_reg_.*') &&
+        isValidStorageLocation(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (advancesDatasetRegistry() && isLocationInSession(locationId, getAfter(datasetRegistryPath()).data.activeSessionId)) ||
+          isAuthorizedStagingLocation(locationId)
+        );
+
+      allow update: if isVerified() &&
+        isValidId(locationId) &&
+        !locationId.matches('^sys_dataset_reg_.*') &&
+        isValidStorageLocation(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
+        incoming().updatedAt == request.time &&
+        advancesDatasetRegistry() &&
+        isLocationInSession(locationId, getAfter(datasetRegistryPath()).data.activeSessionId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'subtitle',
+          'slotCount',
+          'createdAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified() &&
+        isValidId(locationId) &&
+        !locationId.matches('^sys_dataset_reg_.*') &&
+        existing().userId == request.auth.uid &&
+        (
+          (advancesDatasetRegistry() && isLocationInSession(locationId, getAfter(datasetRegistryPath()).data.activeSessionId)) ||
+          isAuthorizedStagingLocation(locationId) ||
+          isAuthorizedCleanupLocation(locationId)
+        );
+    }
+
+    match /h2sSlotMaps/{mapId} {
+      allow get: if isSignedIn() && isValidId(mapId) && mapId == request.auth.uid && (resource == null || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(mapId) &&
+        mapId == request.auth.uid &&
+        isValidH2SSlotMap(incoming()) &&
+        advancesDatasetRegistry() &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(mapId) &&
+        mapId == request.auth.uid &&
+        isValidH2SSlotMap(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        advancesDatasetRegistry() &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slotA1',
+          'slotA2',
+          'slotA3',
+          'slotA4',
+          'slotB1',
+          'slotB2',
+          'slotB3',
+          'slotB4',
+          'slotHT1',
+          'unitAStatus',
+          'unitBStatus',
+          'unitHTStatus',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified() &&
+        isValidId(mapId) &&
+        existing().userId == request.auth.uid &&
+        advancesDatasetRegistry();
+    }
+
+    match /p3cSlotMaps/{mapId} {
+      allow get: if isSignedIn() && isValidId(mapId) && mapId == request.auth.uid && (resource == null || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(mapId) &&
+        mapId == request.auth.uid &&
+        isValidP3CSlotMap(incoming()) &&
+        advancesDatasetRegistry() &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(mapId) &&
+        mapId == request.auth.uid &&
+        isValidP3CSlotMap(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        advancesDatasetRegistry() &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slotT1',
+          'slotT2',
+          'slotT3',
+          'slotT4',
+          'slotT5',
+          'slotT6',
+          'slotT7',
+          'slotT8',
+          'slotT9',
+          'nozzleT1',
+          'nozzleT2',
+          'nozzleT3',
+          'nozzleT4',
+          'nozzleT5',
+          'nozzleT6',
+          'nozzleT7',
+          'nozzleT8',
+          'nozzleT9',
+          'unitStatus',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified() &&
+        isValidId(mapId) &&
+        existing().userId == request.auth.uid &&
+        advancesDatasetRegistry();
+    }
+
+    match /spoolCounters/{counterId} {
+      allow get: if isSignedIn() &&
+        isValidId(counterId) &&
+        counterId == request.auth.uid &&
+        (resource == null || existing().userId == request.auth.uid);
+
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(counterId) &&
+        counterId == request.auth.uid &&
+        isValidSpoolCounter(incoming()) &&
+        advancesDatasetRegistry() &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(counterId) &&
+        counterId == request.auth.uid &&
+        isValidSpoolCounter(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().highestSpoolNumber >= existing().highestSpoolNumber &&
+        advancesDatasetRegistry() &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'highestSpoolNumber',
+          'archiveSheetId',
+          'archiveSheetName',
+          'archiveSheetTab',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /datasetRegistries/{registryId} {
+      allow get: if isSignedIn() &&
+        isValidId(registryId) &&
+        registryId == request.auth.uid &&
+        (resource == null || existing().userId == request.auth.uid);
+
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(registryId) &&
+        registryId == request.auth.uid &&
+        isValidDatasetRegistry(incoming()) &&
+        incoming().revision >= 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(registryId) &&
+        registryId == request.auth.uid &&
+        isValidDatasetRegistry(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().revision == existing().revision + 1 &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'activeSessionId',
+          'previousSessionId',
+          'previousState',
+          'previousSpoolCount',
+          'previousLocationCount',
+          'stagingSessionId',
+          'activatedAt',
+          'status',
+          'revision',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    function isSessionScopedLockId(lockId, sessionId) {
+      return sessionId == ''
+        ? lockId.matches('^' + request.auth.uid + '__legacy__[a-zA-Z0-9_\\-]+$')
+        : lockId.matches('^' + request.auth.uid + '__' + sessionId + '__[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAuthorizedStagingSpoolLock(lockId, data) {
+      let regPath = datasetRegistryPath();
+      return exists(regPath) &&
+        get(regPath).data.userId == request.auth.uid &&
+        get(regPath).data.stagingSessionId != '' &&
+        data.sessionId == get(regPath).data.stagingSessionId &&
+        isSessionScopedLockId(lockId, data.sessionId) &&
+        isAuthorizedStagingSpool(data.spoolId) &&
+        data.active == true;
+    }
+
+    match /spoolCodeLocks/{lockId} {
+      allow get: if isSignedIn() &&
+        isValidId(lockId) &&
+        lockId.matches('^' + request.auth.uid + '__.*$') &&
+        (resource == null || existing().userId == request.auth.uid);
+
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(lockId) &&
+        isValidSpoolCodeLock(incoming()) &&
+        isSessionScopedLockId(lockId, incoming().sessionId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            advancesDatasetRegistry() &&
+            incoming().sessionId == getAfter(datasetRegistryPath()).data.activeSessionId &&
+            isSpoolInSession(incoming().spoolId, incoming().sessionId)
+          ) ||
+          isAuthorizedStagingSpoolLock(lockId, incoming())
+        );
+
+      allow update: if isVerified() &&
+        isValidId(lockId) &&
+        isValidSpoolCodeLock(incoming()) &&
+        isSessionScopedLockId(lockId, incoming().sessionId) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().sessionId == existing().sessionId &&
+        incoming().spoolCodeNormalized == existing().spoolCodeNormalized &&
+        incoming().spoolId == existing().spoolId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        advancesDatasetRegistry() &&
+        incoming().sessionId == getAfter(datasetRegistryPath()).data.activeSessionId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'active',
+          'updatedAt'
+        ]) &&
+        (
+          // Normal one-way retirement on spool deletion or rename
+          (existing().active == true && incoming().active == false) ||
+          // Explicit authorised same-ID recovery only: original spool doc must be absent before and recreated atomically
+          (
+            existing().active == false &&
+            incoming().active == true &&
+            !exists(/databases/$(database)/documents/spools/$(existing().spoolId)) &&
+            existsAfter(/databases/$(database)/documents/spools/$(existing().spoolId)) &&
+            getAfter(/databases/$(database)/documents/spools/$(existing().spoolId)).data.userId == request.auth.uid
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Shared prices and recent usage. Each account can access only its own document.
+    match /workshopActivity/{uid} {
+      function validActivity() {
+        let d = request.resource.data;
+        return isVerified() && uid == request.auth.uid && d.userId == uid &&
+          d.keys().hasOnly(['userId','revision','updatedAt','pricesJson','usageJson']) &&
+          d.revision is int && d.updatedAt == request.time &&
+          d.pricesJson is string && d.pricesJson.size() <= 400000 &&
+          d.usageJson is string && d.usageJson.size() <= 400000;
+      }
+      allow get: if isSignedIn() && uid == request.auth.uid;
+      allow create: if validActivity() && incoming().revision == 1;
+      allow update: if validActivity() && existing().userId == uid &&
+        incoming().revision == existing().revision + 1;
+      allow list, delete: if false;
+    }
+
+    match /spoolArchives/{uid} {
+      function validArchive() {
+        let d = request.resource.data;
+        return isVerified() && uid == request.auth.uid && d.userId == uid &&
+          d.keys().hasOnly(['userId','revision','updatedAt','rowsJson']) &&
+          d.revision is int && d.updatedAt == request.time &&
+          d.rowsJson is string && d.rowsJson.size() <= 750000;
+      }
+      allow get: if isSignedIn() && uid == request.auth.uid;
+      allow create: if validArchive() && incoming().revision == 1 && advancesDatasetRegistry();
+      allow update: if validArchive() && existing().userId == uid &&
+        incoming().revision == existing().revision + 1 &&
+        advancesDatasetRegistry();
+      allow list, delete: if false;
+    }
+  }
+}
