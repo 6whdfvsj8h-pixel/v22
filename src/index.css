@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Inventory navigation and everyday controls */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline: 3px solid #2563eb !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+:where(button,input,select,summary,[tabindex]) { scroll-margin-block-start: 8rem; }
+.sv-header button, #inventory-filters button, #inventory-table button,
+#inventory-table select, [role="dialog"] button {
+  min-height: 38px;
+  min-width: 38px;
+}
+#inventory-table button, #inventory-table select, #inventory-filters button {font-size: .8125rem;}
+#inventory-table button:disabled, [role="dialog"] button:disabled {opacity:.55;cursor:not-allowed}
+#inventory-filters select {max-width:100%}
+#inventory-table th {color:#334155}
+#inventory-table tbody tr:focus-within {background:#eff6ff}
+@media (pointer: coarse) {
+  .sv-header button, #inventory-filters button, #inventory-table button,
+  #inventory-table select, [role="dialog"] button {min-height:44px;min-width:44px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
